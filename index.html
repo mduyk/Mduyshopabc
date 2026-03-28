@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Shop Proxy mduyk~</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{margin:0;font-family:Arial;background:#020617;color:white;}
+.auth{position:fixed;inset:0;display:flex;justify-content:center;align-items:center;background:#0008;}
+.auth-box{background:#1e293b;padding:25px;border-radius:15px;width:320px;text-align:center;}
+input,button{width:100%;padding:10px;margin:6px 0;border:none;border-radius:10px;}
+button{background:#22c55e;color:white;cursor:pointer;}
+#shop{display:none;}
+.container{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;padding:15px;}
+.box{background:#1e293b;padding:15px;border-radius:15px;text-align:center;}
+.price{color:#22c55e;}
+.topup{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px;}
+.topup button{background:#3b82f6;}
+</style>
+</head>
+
+<body>
+
+<!-- AUTH -->
+<div class="auth" id="auth">
+<div class="auth-box">
+
+<h3>Đăng ký</h3>
+<input id="regUser" placeholder="Tài khoản">
+<input id="regPass" type="password" placeholder="Mật khẩu">
+<button onclick="register()">Đăng ký</button>
+
+<h3>Đăng nhập</h3>
+<input id="logUser" placeholder="Tài khoản">
+<input id="logPass" type="password" placeholder="Mật khẩu">
+<button onclick="login()">Đăng nhập</button>
+
+</div>
+</div>
+
+<!-- SHOP -->
+<div id="shop">
+
+<h2 style="text-align:center">🛒 Shop Proxy mduyk~</h2>
+
+<h3 style="text-align:center">💰 Số dư: <span id="money">0</span>đ</h3>
+
+<input id="code" placeholder="Nhập mã nạp">
+<button onclick="nap()">Nạp code</button>
+
+<div class="topup">
+<button onclick="goZalo(50000)">+50K</button>
+<button onclick="goZalo(100000)">+100K</button>
+<button onclick="goZalo(200000)">+200K</button>
+<button onclick="goZalo(500000)">+500K</button>
+</div>
+
+<!-- PRODUCT (GIỮ NGUYÊN) -->
+<div class="container">
+
+<div class="box">
+<h3>Proxy 2 Tuần</h3>
+<p class="price">80.000đ</p>
+<button onclick="buy('Proxy 2 Tuần',80000)">Mua</button>
+</div>
+
+<div class="box">
+<h3>Proxy Tháng</h3>
+<p class="price">150.000đ</p>
+<button onclick="buy('Proxy Tháng',150000)">Mua</button>
+</div>
+
+<div class="box">
+<h3>Proxy 2 Tháng</h3>
+<p class="price">200.000đ</p>
+<button onclick="buy('Proxy 2 Tháng',200000)">Mua</button>
+</div>
+
+<div class="box">
+<h3>Proxy 3 Tháng</h3>
+<p class="price">250.000đ</p>
+<button onclick="buy('Proxy 3 Tháng',250000)">Mua</button>
+</div>
+
+<div class="box">
+<h3>Proxy Vĩnh viễn</h3>
+<p class="price">600.000đ</p>
+<button onclick="buy('Proxy Vĩnh viễn',600000)">Mua</button>
+</div>
+
+</div>
+</div>
+
+<script>
+const SECRET="mduyk";
+
+// ================= MONEY =================
+function setMoney(x){
+let u=localStorage.getItem("user");
+localStorage.setItem("money_"+u,btoa(x+"|"+SECRET));
+}
+
+function getMoney(){
+let u=localStorage.getItem("user");
+let d=localStorage.getItem("money_"+u);
+if(!d) return 0;
+d=atob(d);
+return parseInt(d.split("|")[0]);
+}
+
+function update(){
+document.getElementById("money").innerText=getMoney();
+}
+
+// ================= AUTH =================
+function register(){
+let u=regUser.value;
+let p=regPass.value;
+
+localStorage.setItem("user",u);
+localStorage.setItem("pass",p);
+setMoney(0);
+
+alert("Đăng ký OK");
+}
+
+function login(){
+let u=logUser.value;
+let p=logPass.value;
+
+if(u==localStorage.getItem("user") && p==localStorage.getItem("pass")){
+auth.style.display="none";
+shop.style.display="block";
+update();
+}else alert("Sai tài khoản");
+}
+
+// ================= HISTORY =================
+function saveHistory(type,name,amount){
+let h=JSON.parse(localStorage.getItem("history")||"[]");
+
+h.push({
+type,
+name,
+amount,
+time:new Date().toLocaleString("vi-VN")
+});
+
+localStorage.setItem("history",JSON.stringify(h));
+}
+
+// ================= CODES =================
+let codes={
+
+// 50K
+"NAP50-HD7K2M9X":50000,
+"NAP50-Q1Z8P3L6":50000,
+"NAP50-X9M2K7Q1":50000,
+"NAP50-L3P8Z1X7":50000,
+"NAP50-K7X2M9Q8":50000,
+
+// 100K
+"NAP100-A7X2M9Q1":100000,
+"NAP100-Z8K1P3X9":100000,
+"NAP100-Q2M9X1L7":100000,
+
+// 200K
+"NAP200-Q1X9M8K2":200000,
+"NAP200-M2Z7P1X9":200000,
+
+// 500K
+"NAP500-H2X9K7M1":500000,
+"NAP500-Q8Z1P3L7":500000,
+"NAP500-X7M2Q9K8":500000,
+"NAP500-L9P1X3Z7":500000,
+"NAP500-K3M8Q1X9":500000
+
+};
+
+let usedCodes=JSON.parse(localStorage.getItem("usedCodes")||"[]");
+
+// ================= NẠP CODE FIX 100% =================
+function nap(){
+let c=code.value.trim();
+
+if(!localStorage.getItem("user")){
+alert("Chưa đăng nhập");
+return;
+}
+
+if(usedCodes.includes(c)){
+alert("Code đã dùng");
+return;
+}
+
+if(codes[c] !== undefined){
+
+let add=Number(codes[c]);
+let money=Number(getMoney()) + add;
+
+setMoney(money);
+update();
+
+usedCodes.push(c);
+localStorage.setItem("usedCodes",JSON.stringify(usedCodes));
+
+saveHistory("NAP","Nạp code",add);
+
+alert("Nạp thành công +" + add);
+
+}else{
+alert("Sai code");
+}
+}
+
+// ================= ZALO =================
+function goZalo(m){
+alert("Chuyển Zalo +" + m);
+location.href="https://zalo.me/0328033706";
+}
+
+// ================= BUY =================
+function buy(name,price){
+let m=getMoney();
+if(m<price) return alert("Không đủ tiền");
+
+setMoney(m-price);
+update();
+
+saveHistory("BUY",name,price);
+
+alert("Mua thành công");
+}
+</script>
+
+</body>
+</html>
